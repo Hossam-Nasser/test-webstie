@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EV Cozmo - Opening App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: rgba(255,255,255,0.1);
+            padding: 30px;
+            border-radius: 15px;
+        }
+        .loading {
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+        .spinner {
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .download-btn {
+            display: inline-block;
+            padding: 15px 25px;
+            margin: 10px;
+            background: rgba(255,255,255,0.2);
+            border: 2px solid white;
+            border-radius: 10px;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            transition: background 0.3s ease;
+        }
+        .download-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        .test-controls {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            background: rgba(0,0,0,0.7);
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 14px;
+        }
+        .test-btn {
+            display: block;
+            margin: 5px 0;
+            padding: 8px 12px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .test-btn:hover {
+            background: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-controls">
+        <div style="margin-bottom: 10px; font-weight: bold;">Test Routes:</div>
+        <button class="test-btn" onclick="testDeepLink('evMaps')">EV Maps</button>
+        <button class="test-btn" onclick="testDeepLink('routePlanner')">Route Planner</button>
+        <button class="test-btn" onclick="testDeepLink('home/compare-cars')">Compare Cars</button>
+        <button class="test-btn" onclick="resetDemo()">Reset</button>
+    </div>
+
+    <div class="container">
+        <div class="loading">Opening EV Cozmo App...</div>
+        <div class="spinner"></div>
+        <p id="route-info">Loading your requested page...</p>
+        
+        <div id="download-section" style="display: none;">
+            <h3>App not installed?</h3>
+            <a href="#" id="ios-download" class="download-btn" style="display: none;">
+                📱 Download for iPhone
+            </a>
+            <a href="#" id="android-download" class="download-btn" style="display: none;">
+                🤖 Download for Android
+            </a>
+        </div>
+    </div>
+
+    <script>
+        function testDeepLink(route) {
+            // Reset UI
+            document.querySelector('.loading').textContent = 'Opening EV Cozmo App...';
+            document.querySelector('.spinner').style.display = 'block';
+            document.getElementById('download-section').style.display = 'none';
+            document.getElementById('route-info').textContent = 'Loading your requested page...';
+            
+            // Get route name for UI
+            let routeName = '';
+            let deepLinkUrl = '';
+            
+            switch(route) {
+                case 'evMaps':
+                    routeName = 'EV Maps';
+                    deepLinkUrl = 'evcozmo://evMaps';
+                    break;
+                case 'routePlanner':
+                    routeName = 'Route Planner';
+                    deepLinkUrl = 'evcozmo://routePlanner';
+                    break;
+                case 'home/compare-cars':
+                    routeName = 'Compare Cars';
+                    deepLinkUrl = 'evcozmo://home/compare-cars';
+                    break;
+                default:
+                    routeName = 'Home';
+                    deepLinkUrl = 'evcozmo://home';
+                    break;
+            }
+            
+            // Update UI to show which page is being loaded
+            setTimeout(() => {
+                document.getElementById('route-info').textContent = `Opening ${routeName}...`;
+                
+                // Try to open the actual deep link
+                console.log('Attempting to open deep link:', deepLinkUrl);
+                window.location.href = deepLinkUrl;
+                
+                // Show download section after delay (in case app didn't open)
+                setTimeout(() => {
+                    showDownloadSection();
+                }, 2000);
+            }, 100);
+        }
+
+        function showDownloadSection() {
+            const userAgent = navigator.userAgent;
+            const isIOS = /iPad|iPhone|iPod/.test(userAgent);
+            const isAndroid = /android/i.test(userAgent);
+            
+            const downloadSection = document.getElementById('download-section');
+            downloadSection.style.display = 'block';
+            
+            // App store URLs
+            const iosAppStore = 'https://apps.apple.com/app/id/YOUR_IOS_APP_ID';
+            const googlePlay = 'https://play.google.com/store/apps/details?id=com.evcozmo.app';
+            
+            if (isIOS) {
+                document.getElementById('ios-download').style.display = 'inline-block';
+                document.getElementById('ios-download').href = iosAppStore;
+            } else if (isAndroid) {
+                document.getElementById('android-download').style.display = 'inline-block';
+                document.getElementById('android-download').href = googlePlay;
+            } else {
+                // Desktop - show both
+                document.getElementById('ios-download').style.display = 'inline-block';
+                document.getElementById('android-download').style.display = 'inline-block';
+                document.getElementById('ios-download').href = iosAppStore;
+                document.getElementById('android-download').href = googlePlay;
+            }
+        }
+
+        function resetDemo() {
+            document.querySelector('.loading').textContent = 'Opening EV Cozmo App...';
+            document.querySelector('.spinner').style.display = 'block';
+            document.getElementById('download-section').style.display = 'none';
+            document.getElementById('route-info').textContent = 'Loading your requested page...';
+            
+            // Restart the normal flow
+            setTimeout(handleAppRedirectWithRoute, 500);
+        }
+
+        function handleAppRedirectWithRoute() {
+            const userAgent = navigator.userAgent;
+            const isIOS = /iPad|iPhone|iPod/.test(userAgent);
+            const isAndroid = /android/i.test(userAgent);
+            
+            // Get the current route/path from URL
+            const currentPath = window.location.pathname;
+            const urlParams = window.location.search;
+            const hash = window.location.hash;
+            
+            console.log('Current URL path:', currentPath);
+            
+            // Map web routes to app routes
+            let appRoute = '';
+            let routeName = '';
+            
+            // Check URL parameters first (for testing with ?route=...)
+            const params = new URLSearchParams(window.location.search);
+            const testRoute = params.get('route');
+            
+            if (testRoute) {
+                // Using URL parameter for testing
+                if (testRoute === 'evMaps') {
+                    appRoute = 'evMaps';
+                    routeName = 'EV Maps';
+                } else if (testRoute === 'routePlanner') {
+                    appRoute = 'routePlanner';
+                    routeName = 'Route Planner';
+                } else if (testRoute === 'compare-cars') {
+                    appRoute = 'home/compare-cars';
+                    routeName = 'Compare Cars';
+                }
+            } else if (currentPath.includes('/evMaps')) {
+                appRoute = 'evMaps';
+                routeName = 'EV Maps';
+            } else if (currentPath.includes('/routePlanner')) {
+                appRoute = 'routePlanner';
+                routeName = 'Route Planner';
+            } else if (currentPath.includes('/home/compare-cars')) {
+                appRoute = 'home/compare-cars';
+                routeName = 'Compare Cars';
+            } else {
+                // Default route - for artifact testing, default to EV Maps
+                appRoute = 'evMaps';
+                routeName = 'EV Maps';
+            }
+            
+            // Add URL parameters and hash if any
+            const fullRoute = appRoute + urlParams + hash;
+            
+            // Update UI to show which page is being loaded
+            document.getElementById('route-info').textContent = 
+                `Opening ${routeName}...`;
+            
+            // App URLs with route
+            const iosAppUrl = `evcozmo://${fullRoute}`;
+            const androidIntent = `intent://${fullRoute}#Intent;scheme=evcozmo;package=com.evcozmo.app;end`;
+            
+            console.log('App route:', fullRoute);
+            console.log('Route name:', routeName);
+            
+            // Try to open the app with the detected route
+            if (isIOS) {
+                console.log('Opening iOS app:', iosAppUrl);
+                window.location.href = iosAppUrl;
+            } else if (isAndroid) {
+                console.log('Opening Android app:', androidIntent);
+                window.location.href = androidIntent;
+            }
+            
+            // Show download section after delay
+            setTimeout(() => {
+                showDownloadSection();
+                
+                if (!isIOS && !isAndroid) {
+                    // Desktop - just show download options
+                    document.querySelector('.loading').textContent = 
+                        `Download EV Cozmo to access ${routeName}`;
+                    document.querySelector('.spinner').style.display = 'none';
+                }
+            }, 2000);
+        }
+
+        // Call the function when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            // Small delay to ensure page is fully loaded
+            setTimeout(handleAppRedirectWithRoute, 500);
+        });
+
+        // Handle page visibility change (user returns from app store)
+        document.addEventListener('visibilitychange', function() {
+            if (!document.hidden) {
+                console.log('User returned to page');
+            }
+        });
+    </script>
+</body>
+</html>
